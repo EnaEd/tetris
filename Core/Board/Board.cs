@@ -3,9 +3,12 @@ using Core.Shapes;
 
 namespace Core.Board;
 
+/// <summary>Управляет игровым полем, текущей фигурой, столкновениями и начислением очков.</summary>
 public class Board
 {
+    /// <summary>Ширина игрового поля в клетках.</summary>
     public static readonly int Width = 10;
+    /// <summary>Высота игрового поля в клетках.</summary>
     public static readonly int Height = 20;
 
     private const int LineScore = 100;
@@ -19,10 +22,14 @@ public class Board
         new TShape(),
         new ZShape()
     ];
+    /// <summary>Сетка закреплённых клеток; значение 1 обозначает занятую клетку.</summary>
     public int[,] Borders { get; } = new int[Height, Width];
+    /// <summary>Текущая падающая фигура или <see langword="null"/>, если фигура ещё не создана.</summary>
     public Shape? CurrentShape { get; private set; }
+    /// <summary>Общее количество очков, набранных за очищенные линии.</summary>
     public int TotalScore { get; private set; }
     
+    /// <summary>Случайным образом выбирает фигуру и размещает её в верхней части поля.</summary>
     public void SpawnShape()
     {
         CurrentShape = Random.Shared.GetItems([..Shapes],1).First().Copy();
@@ -31,6 +38,12 @@ public class Board
         CurrentShape.Y = 0;
     }
 
+    /// <summary>Проверяет, столкнётся ли фигура с границей поля или закреплёнными клетками.</summary>
+    /// <param name="nextX">Координата левого края предполагаемого положения.</param>
+    /// <param name="nextY">Координата верхнего края предполагаемого положения.</param>
+    /// <param name="shape">Проверяемая фигура; если не задана, используется текущая.</param>
+    /// <returns><see langword="true"/>, если обнаружено столкновение; иначе <see langword="false"/>.</returns>
+    /// <exception cref="ArgumentNullException">Текущая или переданная фигура равна <see langword="null"/>.</exception>
     public bool CheckCollision(int nextX, int nextY, Shape? shape = null)
     {
         shape ??= CurrentShape;
@@ -65,6 +78,9 @@ public class Board
         return false;
     }
     
+    /// <summary>Закрепляет текущую фигуру, очищает заполненные линии и создаёт следующую.</summary>
+    /// <returns><see langword="true"/>, если новая фигура помещается на поле; иначе <see langword="false"/>.</returns>
+    /// <exception cref="ArgumentNullException">Текущая фигура не создана.</exception>
     public bool LockAndSpawn()
     {
         Guard.Against.Null(CurrentShape);
@@ -86,6 +102,8 @@ public class Board
         return !CheckCollision(CurrentShape.X, CurrentShape.Y);
     }
 
+    /// <summary>Поворачивает текущую фигуру, сдвигая её в сторону при необходимости избежать столкновения.</summary>
+    /// <exception cref="ArgumentNullException">Текущая фигура не создана.</exception>
     public void RotateShape()
     {
         Guard.Against.Null(CurrentShape);

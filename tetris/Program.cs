@@ -10,6 +10,7 @@ using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 Console.CursorVisible = false;
 Console.Title = "Console Tetris C#";
+ConsoleWindowIcon.Set();
 
 int fallDelay = 500; 
 var board = new Board();
