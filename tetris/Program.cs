@@ -3,6 +3,10 @@ using System.Text;
 using Ardalis.GuardClauses;
 using Core.Board;
 using Core.Shapes;
+using Microsoft.Extensions.Logging;
+using Serilog;
+using Serilog.Events;
+using ILogger = Microsoft.Extensions.Logging.ILogger;
 
 Console.CursorVisible = false;
 Console.Title = "Console Tetris C#";
@@ -12,6 +16,15 @@ var board = new Board();
 board.SpawnShape();
 Guard.Against.Null(board.CurrentShape);
 Stopwatch timer = Stopwatch.StartNew();
+
+Log.Logger = new LoggerConfiguration()
+    .MinimumLevel.Debug()
+    .WriteTo.File("logs/tetris-.log", LogEventLevel.Error)
+    .CreateLogger();
+
+using ILoggerFactory factory = LoggerFactory.Create(b => b.AddSerilog(dispose: true));
+ILogger logger = factory.CreateLogger("Program");
+
 
 bool isRunning = true;
 var controls = new Dictionary<ConsoleKey, Action>
@@ -24,53 +37,62 @@ var controls = new Dictionary<ConsoleKey, Action>
 };
 
 
-while (isRunning)
+try
 {
-    if (Console.KeyAvailable)
+    while (isRunning)
     {
-        ConsoleKey key = Console.ReadKey(true).Key;
-        if (key == ConsoleKey.Escape)
+        if (Console.KeyAvailable)
         {
-            break;
-        }
-
-        if (controls.TryGetValue(key, out var action))
-        {
-            action();
-            if (!isRunning)
+            ConsoleKey key = Console.ReadKey(true).Key;
+            if (key == ConsoleKey.Escape)
             {
                 break;
             }
-        }
-    }
 
-    if (timer.ElapsedMilliseconds >= fallDelay)
-    {
-        if (!board.CheckCollision(board.CurrentShape.X, board.CurrentShape.Y + 1))
-        {
-            board.CurrentShape.MoveDown();
-        }
-        else
-        {
-            if (!board.LockAndSpawn())
+            if (controls.TryGetValue(key, out var action))
             {
-                break; 
+                action();
+                if (!isRunning)
+                {
+                    break;
+                }
             }
-            
-            fallDelay = Math.Max(100, 500 - (board.TotalScore / 500) * 40);
         }
 
-        timer.Restart();
+        if (timer.ElapsedMilliseconds >= fallDelay)
+        {
+            if (!board.CheckCollision(board.CurrentShape.X, board.CurrentShape.Y + 1))
+            {
+                board.CurrentShape.MoveDown();
+            }
+            else
+            {
+                if (!board.LockAndSpawn())
+                {
+                    break; 
+                }
+            
+                fallDelay = Math.Max(100, 500 - (board.TotalScore / 500) * 40);
+            }
+
+            timer.Restart();
+        }
+
+        Draw();
+        Thread.Sleep(20);
     }
 
-    Draw();
-    Thread.Sleep(20);
+    Console.SetBufferSize(Math.Max(Console.BufferWidth, Board.Width * 2 + 10), Math.Max(Console.BufferHeight, Board.Height + 5));
+    Console.SetCursorPosition(0, Board.Height + 2);
+    Console.WriteLine($"ИГРА ОКОНЧЕНА! Итоговый счёт: {board.TotalScore}");
+    Console.CursorVisible = true;
+}
+catch (Exception e)
+{
+    logger.LogError($"{e.Message}\n{e.StackTrace}");
+    throw;
 }
 
-Console.SetBufferSize(Math.Max(Console.BufferWidth, Board.Width * 2 + 10), Math.Max(Console.BufferHeight, Board.Height + 5));
-Console.SetCursorPosition(0, Board.Height + 2);
-Console.WriteLine($"ИГРА ОКОНЧЕНА! Итоговый счёт: {board.TotalScore}");
-Console.CursorVisible = true;
 return;
 
 void Draw()
