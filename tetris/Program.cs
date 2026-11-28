@@ -3,6 +3,8 @@ using System.Text;
 using Ardalis.GuardClauses;
 using Core.Board;
 using Core.Shapes;
+using Core.Shapes.ShapeGenerator;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Serilog;
 using Serilog.Events;
@@ -13,7 +15,12 @@ Console.Title = "Console Tetris C#";
 ConsoleWindowIcon.Set();
 
 int fallDelay = 500; 
-var board = new Board();
+using ServiceProvider serviceProvider = new ServiceCollection()
+    .AddSingleton<IShapeGenerator, ShapeGenerator>()
+    .AddTransient<Board>()
+    .BuildServiceProvider();
+
+var board = serviceProvider.GetRequiredService<Board>();
 board.SpawnShape();
 Guard.Against.Null(board.CurrentShape);
 Stopwatch timer = Stopwatch.StartNew();

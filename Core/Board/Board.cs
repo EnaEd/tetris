@@ -1,38 +1,39 @@
 ﻿using Ardalis.GuardClauses;
 using Core.Shapes;
+using Core.Shapes.ShapeGenerator;
 
 namespace Core.Board;
 
 /// <summary>Управляет игровым полем, текущей фигурой, столкновениями и начислением очков.</summary>
 public class Board
 {
+    private readonly IShapeGenerator _shapeGenerator;
     /// <summary>Ширина игрового поля в клетках.</summary>
     public static readonly int Width = 10;
     /// <summary>Высота игрового поля в клетках.</summary>
     public static readonly int Height = 20;
 
     private const int LineScore = 100;
-    private List<Shape> Shapes { get; } = 
-    [
-        new IShape(),
-        new JShape(),
-        new LShape(),
-        new OShape(),
-        new SShape(),
-        new TShape(),
-        new ZShape()
-    ];
     /// <summary>Сетка закреплённых клеток; значение 1 обозначает занятую клетку.</summary>
     public int[,] Borders { get; } = new int[Height, Width];
     /// <summary>Текущая падающая фигура или <see langword="null"/>, если фигура ещё не создана.</summary>
     public Shape? CurrentShape { get; private set; }
     /// <summary>Общее количество очков, набранных за очищенные линии.</summary>
     public int TotalScore { get; private set; }
+
+    /// <summary>Создаёт игровое поле с указанным генератором фигур.</summary>
+    /// <param name="shapeGenerator">Сервис, создающий случайные фигуры.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="shapeGenerator"/> равен <see langword="null"/>.</exception>
+    public Board(IShapeGenerator shapeGenerator)
+    {
+        Guard.Against.Null(shapeGenerator);
+        _shapeGenerator = shapeGenerator;
+    }
     
     /// <summary>Случайным образом выбирает фигуру и размещает её в верхней части поля.</summary>
     public void SpawnShape()
     {
-        CurrentShape = Random.Shared.GetItems([..Shapes],1).First().Copy();
+        CurrentShape = _shapeGenerator.Generate();
         
         CurrentShape.X = Width / 2 - CurrentShape.Blocks.GetLength(1) / 2;
         CurrentShape.Y = 0;
