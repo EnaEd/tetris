@@ -4,6 +4,6 @@ public class TShape : Shape
 {
     public TShape()
     {
-        Blocks = new int[,] { { 1, 1, 0 }, { 0, 1, 1 } };
+        Blocks = new int[,] { { 1, 1, 1 }, { 0, 1, 0 } };
     }
 }

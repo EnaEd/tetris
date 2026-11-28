@@ -25,7 +25,7 @@ public class Shape : BaseShape, IMovable, IRotatable
         X++;
     }
 
-    public void Rotate()
+    public virtual void Rotate()
     {
         var rows = Blocks.GetLength(0);
         var cols = Blocks.GetLength(1);

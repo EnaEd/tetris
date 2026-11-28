@@ -6,4 +6,9 @@ public class OShape : Shape
     {
         Blocks = new int[,] { { 1, 1 }, { 1, 1 } };
     }
+
+    public override void Rotate()
+    {
+        return; //no need to rotate O shape
+    }
 }
